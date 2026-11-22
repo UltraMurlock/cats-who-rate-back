@@ -29,3 +29,4 @@ config.yaml
 
 # DB files
 *.db
+*.db-journal

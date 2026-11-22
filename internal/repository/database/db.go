@@ -1,7 +1,8 @@
-package repository
+package database
 
 import (
 	"fmt"
+	"slices"
 	"unnamed-app-back/internal/common/config"
 
 	"github.com/jmoiron/sqlx"
@@ -9,6 +10,10 @@ import (
 )
 
 func NewDB(cfg config.DatabaseConfig) (*sqlx.DB, error) {
+	if err := validateConfig(cfg); err != nil {
+		return nil, err
+	}
+
 	var driverName string
 
 	switch cfg.Driver {
@@ -16,8 +21,6 @@ func NewDB(cfg config.DatabaseConfig) (*sqlx.DB, error) {
 		driverName = "sqlite"
 	case "postgres":
 		driverName = "pgx"
-	default:
-		return nil, fmt.Errorf("unsupported database driver: %s", driverName)
 	}
 
 	db, err := sqlx.Open(driverName, cfg.DSN)
@@ -34,4 +37,12 @@ func NewDB(cfg config.DatabaseConfig) (*sqlx.DB, error) {
 	}
 
 	return db, nil
+}
+
+func validateConfig(c config.DatabaseConfig) error {
+	if !slices.Contains([]string{"", "sqlite", "postgres"}, c.Driver) {
+		return fmt.Errorf("config: unsupported database driver")
+	}
+
+	return nil
 }

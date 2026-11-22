@@ -1,13 +1,29 @@
 package main
 
 import (
+	"context"
 	_ "embed"
+	"errors"
 	"log/slog"
+	"net/http"
 	"os"
+	"os/signal"
+	"syscall"
+	"time"
+	"unnamed-app-back/internal/common/auth"
 	"unnamed-app-back/internal/common/config"
 	"unnamed-app-back/internal/repository"
+	"unnamed-app-back/internal/repository/database"
+	"unnamed-app-back/internal/service"
+	appHTTP "unnamed-app-back/internal/web/http"
+	"unnamed-app-back/internal/web/http/handler"
 )
 
+// @Title      		Unnamed App API
+// @Version         1.0
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
 func main() {
 	logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{
 		Level: slog.LevelInfo,
@@ -19,14 +35,64 @@ func main() {
 		os.Exit(1)
 	}
 
-	db, err := repository.NewDB(cfg.Database)
+	db, err := database.NewDB(cfg.Database)
 	if err != nil {
 		logger.Error("failed to connect to database", "error", err)
 		os.Exit(1)
 	}
+	defer db.Close()
 
-	if err := repository.Migrate(db, cfg.Database.Driver); err != nil {
+	if err := database.Migrate(db, cfg.Database.Driver); err != nil {
 		logger.Error("failed to migrate database", "error", err)
 		os.Exit(1)
 	}
+
+	jwtManager, err := auth.NewJWTManager(cfg.Auth)
+	if err != nil {
+		logger.Error("failed to create jwt manager", "error", err)
+		os.Exit(1)
+	}
+
+	userRepo := repository.NewUserRepo()
+
+	authService := service.NewAuthService(db, userRepo, jwtManager)
+
+	authHandler := handler.NewAuthHandler(logger, authService)
+
+	router := appHTTP.NewRouter(logger, jwtManager, authHandler)
+
+	srv := &http.Server{
+		Addr:    cfg.Server.Address(),
+		Handler: router,
+	}
+
+	srvErrCh := make(chan error, 1)
+	go func() {
+		logger.Info("server starting", "addr", srv.Addr)
+		srvErrCh <- srv.ListenAndServe()
+	}()
+
+	sigCh := make(chan os.Signal, 1)
+	signal.Notify(sigCh, os.Interrupt, syscall.SIGTERM)
+	defer signal.Stop(sigCh)
+
+	select {
+	case err := <-srvErrCh:
+		if err != nil && !errors.Is(err, http.ErrServerClosed) {
+			logger.Error("server stopped unexpectedly", "error", err)
+		}
+	case sig := <-sigCh:
+		logger.Info("signal received", "signal", sig.String())
+	}
+
+	// --- SHUTDOWN ---
+	logger.Info("shutting down")
+
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		logger.Error("http shutdown", "error", err)
+	}
+
 }

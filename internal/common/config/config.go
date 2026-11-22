@@ -2,17 +2,34 @@ package config
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/spf13/viper"
 )
 
 type Config struct {
+	Auth     AuthConfig
 	Database DatabaseConfig
+	Server   ServerConfig
+}
+
+type AuthConfig struct {
+	Secret string
+	TTL    time.Duration
 }
 
 type DatabaseConfig struct {
 	Driver string
 	DSN    string
+}
+
+type ServerConfig struct {
+	Host string
+	Port int
+}
+
+func (c ServerConfig) Address() string {
+	return fmt.Sprintf("%s:%d", c.Host, c.Port)
 }
 
 func Load() (*Config, error) {

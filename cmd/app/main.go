@@ -57,9 +57,10 @@ func main() {
 
 	authService := service.NewAuthService(db, userRepo, jwtManager)
 
+	docsHandler := handler.NewDocsHandler()
 	authHandler := handler.NewAuthHandler(logger, authService)
 
-	router := appHTTP.NewRouter(logger, jwtManager, authHandler)
+	router := appHTTP.NewRouter(logger, jwtManager, docsHandler, authHandler)
 
 	srv := &http.Server{
 		Addr:    cfg.Server.Address(),

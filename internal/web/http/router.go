@@ -11,9 +11,13 @@ import (
 func NewRouter(
 	log *slog.Logger,
 	jwt *auth.JWTManager,
+	docsHandler *handler.DocsHandler,
 	authHandler *handler.AuthHandler,
 ) http.Handler {
 	mux := http.NewServeMux()
+
+	mux.HandleFunc("GET /openapi.yaml", docsHandler.OpenAPI)
+	mux.HandleFunc("GET /scalar", docsHandler.Scalar)
 
 	mux.HandleFunc("POST /auth/login", authHandler.Login)
 

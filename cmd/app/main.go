@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	_ "embed"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -42,7 +41,7 @@ func main() {
 	}
 	defer db.Close()
 
-	if err := database.Migrate(db, cfg.Database.Driver); err != nil {
+	if err := database.Migrate(db, cfg.Database.DSN); err != nil {
 		logger.Error("failed to migrate database", "error", err)
 		os.Exit(1)
 	}

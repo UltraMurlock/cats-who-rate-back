@@ -3,8 +3,7 @@ auth:
   ttl: 15m
 
 database:
-  driver: sqlite
-  dsn: "file:app.db"
+  dsn: "postgres://postgres:postgres@localhost:5432/your_database?sslmode=disable"
 
 server:
   host: "0.0.0.0"

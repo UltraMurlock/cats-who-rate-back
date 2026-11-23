@@ -19,8 +19,7 @@ type AuthConfig struct {
 }
 
 type DatabaseConfig struct {
-	Driver string
-	DSN    string
+	DSN string
 }
 
 type ServerConfig struct {

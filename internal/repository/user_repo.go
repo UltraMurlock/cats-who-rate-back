@@ -24,11 +24,11 @@ func (r *UserRepo) GetByID(
 	const query = `
 		SELECT id, login, display_name, password_hash, created_at
 		FROM users
-		WHERE id = ?
+		WHERE id = $1
 	`
 
 	var u domain.User
-	err := q.GetContext(ctx, &u, q.Rebind(query), id)
+	err := q.GetContext(ctx, &u, query, id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("user repo: get by id: %w", common.ErrNotFound)
 	}
@@ -47,11 +47,11 @@ func (r *UserRepo) GetByLogin(
 	const query = `
 		SELECT id, login, display_name, password_hash, created_at
 		FROM users
-		WHERE login = ?
+		WHERE login = $1
 	`
 
 	var u domain.User
-	err := q.GetContext(ctx, &u, q.Rebind(query), login)
+	err := q.GetContext(ctx, &u, query, login)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("user repo: get by id: %w", common.ErrNotFound)
 	}

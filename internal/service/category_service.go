@@ -1,0 +1,86 @@
+package service
+
+import (
+	"context"
+	"fmt"
+	"strings"
+	"unnamed-app-back/internal/common"
+	"unnamed-app-back/internal/domain"
+	"unnamed-app-back/internal/repository"
+
+	"github.com/jmoiron/sqlx"
+)
+
+type CategoryService struct {
+	db           *sqlx.DB
+	categoryRepo *repository.CategoryRepo
+}
+
+func NewCategoryService(db *sqlx.DB, categoryRepo *repository.CategoryRepo) *CategoryService {
+	return &CategoryService{db: db, categoryRepo: categoryRepo}
+}
+
+func (s *CategoryService) List(
+	ctx context.Context,
+) ([]domain.Category, error) {
+	categories, err := s.categoryRepo.ListActive(ctx, s.db)
+	if err != nil {
+		return nil, fmt.Errorf("category service: list: %w", err)
+	}
+
+	return categories, nil
+}
+
+func (s *CategoryService) Create(
+	ctx context.Context,
+	name string,
+) (*domain.Category, error) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return nil, fmt.Errorf("category service: create: %w", common.ErrValidationError)
+	}
+
+	category, err := s.categoryRepo.Create(ctx, s.db, name)
+	if err != nil {
+		return nil, fmt.Errorf("category service: create: %w", err)
+	}
+
+	return category, nil
+}
+
+func (s *CategoryService) Patch(
+	ctx context.Context,
+	id int,
+	name *string,
+) (*domain.Category, error) {
+	if name != nil {
+		trimmed := strings.TrimSpace(*name)
+		if trimmed == "" {
+			return nil, fmt.Errorf("category service: patch: %w", common.ErrValidationError)
+		}
+
+		name = &trimmed
+	}
+
+	if name == nil {
+		return nil, fmt.Errorf("category service: patch: %w", common.ErrValidationError)
+	}
+
+	category, err := s.categoryRepo.Patch(ctx, s.db, id, name)
+	if err != nil {
+		return nil, fmt.Errorf("category service: patch: %w", err)
+	}
+
+	return category, nil
+}
+
+func (s *CategoryService) Delete(
+	ctx context.Context,
+	id int,
+) error {
+	if err := s.categoryRepo.SoftDelete(ctx, s.db, id); err != nil {
+		return fmt.Errorf("category service: delete: %w", err)
+	}
+
+	return nil
+}

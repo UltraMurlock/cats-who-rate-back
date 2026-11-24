@@ -1,4 +1,4 @@
-.PHONY: hashpassword
+.PHONY: password-hash open-api
 
 password-hash:
 	$(if $(PASSWORD),,$(error PASSWORD is empty. Usage: make hashpassword PASSWORD=<password>))

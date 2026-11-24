@@ -53,13 +53,16 @@ func main() {
 	}
 
 	userRepo := repository.NewUserRepo()
+	categoryRepo := repository.NewCategoryRepo()
 
 	authService := service.NewAuthService(db, userRepo, jwtManager)
+	categoryService := service.NewCategoryService(db, categoryRepo)
 
 	docsHandler := handler.NewDocsHandler()
 	authHandler := handler.NewAuthHandler(logger, authService)
+	categoryHandler := handler.NewCategoryHandler(logger, *categoryService)
 
-	router := appHTTP.NewRouter(logger, jwtManager, docsHandler, authHandler)
+	router := appHTTP.NewRouter(logger, jwtManager, docsHandler, authHandler, categoryHandler)
 
 	srv := &http.Server{
 		Addr:    cfg.Server.Address(),

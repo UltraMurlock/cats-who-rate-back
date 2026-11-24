@@ -1,4 +1,31 @@
 definitions:
+  handler.categoryCollectionResponse:
+    properties:
+      categories:
+        items:
+          $ref: '#/definitions/handler.categoryResponse'
+        type: array
+    type: object
+  handler.categoryResponse:
+    properties:
+      created_at:
+        type: string
+      deleted_at:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  handler.createCategoryRequest:
+    properties:
+      name:
+        type: string
+    required:
+    - name
+    type: object
   handler.loginRequest:
     properties:
       login:
@@ -12,6 +39,11 @@ definitions:
         type: string
       user:
         $ref: '#/definitions/handler.userResponse'
+    type: object
+  handler.patchCategoryRequest:
+    properties:
+      name:
+        type: string
     type: object
   handler.userResponse:
     properties:
@@ -49,6 +81,81 @@ paths:
             $ref: '#/definitions/handler.loginResponse'
       tags:
       - Auth
+  /categories:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Categories collection
+          schema:
+            $ref: '#/definitions/handler.categoryCollectionResponse'
+      security:
+      - BearerAuth: []
+      tags:
+      - Categories
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: New category data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.createCategoryRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created category
+          schema:
+            $ref: '#/definitions/handler.categoryResponse'
+      security:
+      - BearerAuth: []
+      tags:
+      - Categories
+  /categories/{category_id}:
+    delete:
+      parameters:
+      - description: Category ID
+        in: path
+        name: category_id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: Category deleted
+      security:
+      - BearerAuth: []
+      tags:
+      - Categories
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Category ID
+        in: path
+        name: category_id
+        required: true
+        type: integer
+      - description: Patch
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.patchCategoryRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Updated category
+          schema:
+            $ref: '#/definitions/handler.categoryResponse'
+      security:
+      - BearerAuth: []
+      tags:
+      - Categories
 securityDefinitions:
   BearerAuth:
     in: header

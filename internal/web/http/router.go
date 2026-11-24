@@ -13,6 +13,7 @@ func NewRouter(
 	jwt *auth.JWTManager,
 	docsHandler *handler.DocsHandler,
 	authHandler *handler.AuthHandler,
+	categoryHandler *handler.CategoryHandler,
 ) http.Handler {
 	mux := http.NewServeMux()
 
@@ -20,6 +21,13 @@ func NewRouter(
 	mux.HandleFunc("GET /scalar", docsHandler.Scalar)
 
 	mux.HandleFunc("POST /auth/login", authHandler.Login)
+
+	authMW := middleware.Auth(jwt)
+
+	mux.Handle("GET /categories", authMW(http.HandlerFunc(categoryHandler.List)))
+	mux.Handle("POST /categories", authMW(http.HandlerFunc(categoryHandler.Create)))
+	mux.Handle("PATCH /categories/{category_id}", authMW(http.HandlerFunc(categoryHandler.Patch)))
+	mux.Handle("DELETE /categories/{category_id}", authMW(http.HandlerFunc(categoryHandler.Delete)))
 
 	var h http.Handler = mux
 	h = middleware.Recovery(log)(h)

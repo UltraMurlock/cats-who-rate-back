@@ -26,6 +26,19 @@ definitions:
     required:
     - name
     type: object
+  handler.createRestaurantRequest:
+    properties:
+      address:
+        type: string
+      category_id:
+        type: integer
+      name:
+        type: string
+    required:
+    - address
+    - category_id
+    - name
+    type: object
   handler.loginRequest:
     properties:
       login:
@@ -43,6 +56,39 @@ definitions:
   handler.patchCategoryRequest:
     properties:
       name:
+        type: string
+    type: object
+  handler.patchRestaurantRequest:
+    properties:
+      address:
+        type: string
+      category_id:
+        type: integer
+      name:
+        type: string
+    type: object
+  handler.restaurantCollectionResponse:
+    properties:
+      restaurants:
+        items:
+          $ref: '#/definitions/handler.restaurantResponse'
+        type: array
+    type: object
+  handler.restaurantResponse:
+    properties:
+      address:
+        type: string
+      category_id:
+        type: integer
+      created_at:
+        type: string
+      deleted_at:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      updated_at:
         type: string
     type: object
   handler.userResponse:
@@ -156,6 +202,81 @@ paths:
       - BearerAuth: []
       tags:
       - Categories
+  /restaurants:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Restaurants collection
+          schema:
+            $ref: '#/definitions/handler.restaurantCollectionResponse'
+      security:
+      - BearerAuth: []
+      tags:
+      - Restaurants
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: New restaurant data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.createRestaurantRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created restaurant
+          schema:
+            $ref: '#/definitions/handler.restaurantResponse'
+      security:
+      - BearerAuth: []
+      tags:
+      - Restaurants
+  /restaurants/{restaurant_id}:
+    delete:
+      parameters:
+      - description: Restaurant ID
+        in: path
+        name: restaurant_id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: Restaurant deleted
+      security:
+      - BearerAuth: []
+      tags:
+      - Restaurants
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Restaurant ID
+        in: path
+        name: restaurant_id
+        required: true
+        type: integer
+      - description: Patch
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.patchRestaurantRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Updated restaurant
+          schema:
+            $ref: '#/definitions/handler.restaurantResponse'
+      security:
+      - BearerAuth: []
+      tags:
+      - Restaurants
 securityDefinitions:
   BearerAuth:
     in: header

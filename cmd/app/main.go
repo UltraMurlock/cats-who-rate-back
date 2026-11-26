@@ -55,17 +55,21 @@ func main() {
 	userRepo := repository.NewUserRepo()
 	categoryRepo := repository.NewCategoryRepo()
 	restaurantRepo := repository.NewRestaurantRepo()
+	ratingRepo := repository.NewRatingRepo()
 
 	authService := service.NewAuthService(db, userRepo, jwtManager)
 	categoryService := service.NewCategoryService(db, categoryRepo)
 	restaurantService := service.NewRestaurantService(db, restaurantRepo)
+	ratingService := service.NewRatingService(db, ratingRepo)
 
 	docsHandler := handler.NewDocsHandler()
 	authHandler := handler.NewAuthHandler(logger, authService)
 	categoryHandler := handler.NewCategoryHandler(logger, categoryService)
 	restaurantHandler := handler.NewRestaurantHandler(logger, restaurantService)
+	ratingHandler := handler.NewRatingHandler(logger, ratingService)
 
-	router := appHTTP.NewRouter(logger, jwtManager, docsHandler, authHandler, categoryHandler, restaurantHandler)
+	router := appHTTP.NewRouter(logger, jwtManager, docsHandler, authHandler,
+		categoryHandler, restaurantHandler, ratingHandler)
 
 	srv := &http.Server{
 		Addr:    cfg.Server.Address(),

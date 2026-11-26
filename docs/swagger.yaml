@@ -26,6 +26,13 @@ definitions:
     required:
     - name
     type: object
+  handler.createRatingRequest:
+    properties:
+      score:
+        type: integer
+    required:
+    - score
+    type: object
   handler.createRestaurantRequest:
     properties:
       address:
@@ -66,6 +73,28 @@ definitions:
         type: integer
       name:
         type: string
+    type: object
+  handler.ratingCollectionResponse:
+    properties:
+      ratings:
+        items:
+          $ref: '#/definitions/handler.ratingResponse'
+        type: array
+    type: object
+  handler.ratingResponse:
+    properties:
+      created_at:
+        type: string
+      deleted_at:
+        type: string
+      id:
+        type: integer
+      restaurant_id:
+        type: integer
+      score:
+        type: integer
+      user_id:
+        type: integer
     type: object
   handler.restaurantCollectionResponse:
     properties:
@@ -277,6 +306,71 @@ paths:
       - BearerAuth: []
       tags:
       - Restaurants
+  /restaurants/{restaurant_id}/ratings:
+    get:
+      parameters:
+      - description: Restaurant ID
+        in: path
+        name: restaurant_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Ratings collection
+          schema:
+            $ref: '#/definitions/handler.ratingCollectionResponse'
+      security:
+      - BearerAuth: []
+      tags:
+      - Ratings
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Restaurant ID
+        in: path
+        name: restaurant_id
+        required: true
+        type: integer
+      - description: New rating data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.createRatingRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created rating
+          schema:
+            $ref: '#/definitions/handler.ratingResponse'
+      security:
+      - BearerAuth: []
+      tags:
+      - Ratings
+  /restaurants/{restaurant_id}/ratings/{rating_id}:
+    delete:
+      parameters:
+      - description: Restaurant ID
+        in: path
+        name: restaurant_id
+        required: true
+        type: integer
+      - description: Rating ID
+        in: path
+        name: rating_id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: Rating deleted
+      security:
+      - BearerAuth: []
+      tags:
+      - Ratings
 securityDefinitions:
   BearerAuth:
     in: header

@@ -46,6 +46,13 @@ definitions:
     - category_id
     - name
     type: object
+  handler.createVisitRequest:
+    properties:
+      date:
+        type: string
+    required:
+    - date
+    type: object
   handler.loginRequest:
     properties:
       login:
@@ -130,6 +137,26 @@ definitions:
         type: integer
       login:
         type: string
+    type: object
+  handler.visitCollectionResponse:
+    properties:
+      visits:
+        items:
+          $ref: '#/definitions/handler.visitResponse'
+        type: array
+    type: object
+  handler.visitResponse:
+    properties:
+      created_at:
+        type: string
+      date:
+        type: string
+      deleted_at:
+        type: string
+      id:
+        type: integer
+      restaurant_id:
+        type: integer
     type: object
 info:
   contact: {}
@@ -371,6 +398,71 @@ paths:
       - BearerAuth: []
       tags:
       - Ratings
+  /restaurants/{restaurant_id}/visits:
+    get:
+      parameters:
+      - description: Restaurant ID
+        in: path
+        name: restaurant_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Visits collection
+          schema:
+            $ref: '#/definitions/handler.visitCollectionResponse'
+      security:
+      - BearerAuth: []
+      tags:
+      - Visits
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Restaurant ID
+        in: path
+        name: restaurant_id
+        required: true
+        type: integer
+      - description: New visit data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.createVisitRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created visit
+          schema:
+            $ref: '#/definitions/handler.visitResponse'
+      security:
+      - BearerAuth: []
+      tags:
+      - Visits
+  /restaurants/{restaurant_id}/visits/{visit_id}:
+    delete:
+      parameters:
+      - description: Restaurant ID
+        in: path
+        name: restaurant_id
+        required: true
+        type: integer
+      - description: Visit ID
+        in: path
+        name: visit_id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: Visit deleted
+      security:
+      - BearerAuth: []
+      tags:
+      - Visits
 securityDefinitions:
   BearerAuth:
     in: header

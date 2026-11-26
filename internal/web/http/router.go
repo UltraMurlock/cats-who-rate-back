@@ -16,6 +16,7 @@ func NewRouter(
 	categoryHandler *handler.CategoryHandler,
 	restaurantHandler *handler.RestaurantHandler,
 	ratingHandler *handler.RatingHandler,
+	visitHandler *handler.VisitHandler,
 ) http.Handler {
 	mux := http.NewServeMux()
 
@@ -39,6 +40,10 @@ func NewRouter(
 	mux.Handle("GET /restaurants/{restaurant_id}/ratings", authMW(http.HandlerFunc(ratingHandler.ListByRestaurantID)))
 	mux.Handle("POST /restaurants/{restaurant_id}/ratings", authMW(http.HandlerFunc(ratingHandler.Create)))
 	mux.Handle("DELETE /restaurants/{restaurant_id}/ratings/{rating_id}", authMW(http.HandlerFunc(ratingHandler.Delete)))
+
+	mux.Handle("GET /restaurants/{restaurant_id}/visits", authMW(http.HandlerFunc(visitHandler.ListByRestaurantID)))
+	mux.Handle("POST /restaurants/{restaurant_id}/visits", authMW(http.HandlerFunc(visitHandler.Create)))
+	mux.Handle("DELETE /restaurants/{restaurant_id}/visits/{visit_id}", authMW(http.HandlerFunc(visitHandler.Delete)))
 
 	var h http.Handler = mux
 	h = middleware.Recovery(log)(h)

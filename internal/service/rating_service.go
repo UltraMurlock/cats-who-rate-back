@@ -66,7 +66,7 @@ func (s *RatingService) Delete(
 	}
 
 	if exists.DeletedAt != nil {
-		return fmt.Errorf("rating service: delete: %w", common.ErrConflict)
+		return nil
 	}
 
 	if err := s.ratingRepo.SoftDelete(ctx, s.db, ratingID); err != nil {

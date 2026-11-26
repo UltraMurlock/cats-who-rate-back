@@ -38,6 +38,29 @@ func (r *CategoryRepo) ListActive(
 	return categories, nil
 }
 
+func (r *CategoryRepo) GetByID(
+	ctx context.Context,
+	q database.Querier,
+	id int,
+) (*domain.Category, error) {
+	const query = `
+		SELECT id, name, created_at, updated_at, deleted_at
+		FROM categories
+		WHERE id = $1
+	`
+
+	var category domain.Category
+	err := q.GetContext(ctx, &category, query, id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, fmt.Errorf("category repo: get by id: %w", common.ErrNotFound)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("category repo: get by id: %w", err)
+	}
+
+	return &category, nil
+}
+
 func (r *CategoryRepo) Create(
 	ctx context.Context,
 	q database.Querier,

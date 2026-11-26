@@ -90,6 +90,15 @@ func (s *RestaurantService) Delete(
 	ctx context.Context,
 	id int,
 ) error {
+	exists, err := s.restaurantRepo.GetByID(ctx, s.db, id)
+	if err != nil {
+		return fmt.Errorf("restaurant service: delete: %w", err)
+	}
+
+	if exists.DeletedAt != nil {
+		return nil
+	}
+
 	if err := s.restaurantRepo.SoftDelete(ctx, s.db, id); err != nil {
 		return fmt.Errorf("restaurant service: delete: %w", err)
 	}

@@ -78,6 +78,15 @@ func (s *CategoryService) Delete(
 	ctx context.Context,
 	id int,
 ) error {
+	exists, err := s.categoryRepo.GetByID(ctx, s.db, id)
+	if err != nil {
+		return fmt.Errorf("category service: delete: %w", err)
+	}
+
+	if exists.DeletedAt != nil {
+		return nil
+	}
+
 	if err := s.categoryRepo.SoftDelete(ctx, s.db, id); err != nil {
 		return fmt.Errorf("category service: delete: %w", err)
 	}

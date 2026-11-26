@@ -59,7 +59,7 @@ func (s *VisitService) Delete(
 	}
 
 	if exists.DeletedAt != nil {
-		return fmt.Errorf("visit service: delete: %w", common.ErrConflict)
+		return nil
 	}
 
 	if err := s.visitRepo.SoftDelete(ctx, s.db, visitID); err != nil {

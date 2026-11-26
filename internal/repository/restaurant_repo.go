@@ -36,6 +36,29 @@ func (r *RestaurantRepo) ListActive(
 	return restaurants, nil
 }
 
+func (r *RestaurantRepo) GetByID(
+	ctx context.Context,
+	q database.Querier,
+	id int,
+) (*domain.Restaurant, error) {
+	const query = `
+		SELECT id, category_id, name, address, created_at, updated_at, deleted_at
+		FROM restaurants
+		WHERE id = $1
+	`
+
+	var restaurant domain.Restaurant
+	err := q.GetContext(ctx, &restaurant, query, id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, fmt.Errorf("restaurant repo: get by id: %w", common.ErrNotFound)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("restaurant repo: get by id: %w", err)
+	}
+
+	return &restaurant, nil
+}
+
 func (r *RestaurantRepo) Create(
 	ctx context.Context,
 	q database.Querier,

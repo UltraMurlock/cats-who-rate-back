@@ -22,13 +22,14 @@ func NewCategoryService(db *sqlx.DB, categoryRepo *repository.CategoryRepo) *Cat
 
 func (s *CategoryService) List(
 	ctx context.Context,
-) ([]domain.Category, error) {
-	categories, err := s.categoryRepo.ListActive(ctx, s.db)
+	page, limit int,
+) ([]domain.Category, int, error) {
+	categories, total, err := s.categoryRepo.ListActive(ctx, s.db, page, limit)
 	if err != nil {
-		return nil, fmt.Errorf("category service: list: %w", err)
+		return nil, 0, fmt.Errorf("category service: list: %w", err)
 	}
 
-	return categories, nil
+	return categories, total, nil
 }
 
 func (s *CategoryService) Create(

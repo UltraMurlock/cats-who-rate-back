@@ -29,6 +29,18 @@ type ratingCollectionResponse struct {
 	Ratings []ratingResponse `json:"ratings"`
 }
 
+func toRatingCollectionResponse(ratings []domain.Rating) ratingCollectionResponse {
+	response := ratingCollectionResponse{
+		Ratings: make([]ratingResponse, len(ratings)),
+	}
+
+	for i := range ratings {
+		response.Ratings[i] = toRatingResponse(&ratings[i])
+	}
+
+	return response
+}
+
 type createRatingRequest struct {
 	Score int16 `json:"score" validate:"required"`
 }

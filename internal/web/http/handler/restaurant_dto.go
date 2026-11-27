@@ -3,6 +3,7 @@ package handler
 import (
 	"time"
 	"unnamed-app-back/internal/domain"
+	"unnamed-app-back/internal/web/http/httputils"
 )
 
 type restaurantResponse struct {
@@ -28,7 +29,21 @@ func toRestaurantResponse(r *domain.Restaurant) restaurantResponse {
 }
 
 type restaurantCollectionResponse struct {
-	Restaurants []restaurantResponse `json:"restaurants"`
+	Restaurants []restaurantResponse     `json:"restaurants"`
+	Pagination  httputils.PaginationMeta `json:"pagination"`
+}
+
+func toRestaurantCollectionResponse(restaurants []domain.Restaurant, page, limit, total int) restaurantCollectionResponse {
+	response := restaurantCollectionResponse{
+		Restaurants: make([]restaurantResponse, len(restaurants)),
+		Pagination:  httputils.BuildPaginationMeta(page, limit, total),
+	}
+
+	for i := range restaurants {
+		response.Restaurants[i] = toRestaurantResponse(&restaurants[i])
+	}
+
+	return response
 }
 
 type createRestaurantRequest struct {

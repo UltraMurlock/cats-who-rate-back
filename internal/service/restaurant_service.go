@@ -22,13 +22,14 @@ func NewRestaurantService(db *sqlx.DB, restaurantRepo *repository.RestaurantRepo
 
 func (s *RestaurantService) List(
 	ctx context.Context,
-) ([]domain.Restaurant, error) {
-	restaurants, err := s.restaurantRepo.ListActive(ctx, s.db)
+	page, limit int,
+) ([]domain.Restaurant, int, error) {
+	restaurants, total, err := s.restaurantRepo.ListActive(ctx, s.db, page, limit)
 	if err != nil {
-		return nil, fmt.Errorf("restaurant service: list: %w", err)
+		return nil, 0, fmt.Errorf("restaurant service: list: %w", err)
 	}
 
-	return restaurants, nil
+	return restaurants, total, nil
 }
 
 func (s *RestaurantService) Create(

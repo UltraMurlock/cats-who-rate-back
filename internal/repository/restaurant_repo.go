@@ -20,20 +20,34 @@ func NewRestaurantRepo() *RestaurantRepo {
 func (r *RestaurantRepo) ListActive(
 	ctx context.Context,
 	q database.Querier,
-) ([]domain.Restaurant, error) {
+	page, limit int,
+) ([]domain.Restaurant, int, error) {
 	const query = `
 		SELECT id, category_id, name, address, created_at, updated_at, deleted_at
 		FROM restaurants
 		WHERE deleted_at IS NULL
+		LIMIT $1 OFFSET $2
 	`
 
 	var restaurants []domain.Restaurant
-	err := q.SelectContext(ctx, &restaurants, query)
+	err := q.SelectContext(ctx, &restaurants, query, page, limit)
 	if err != nil {
-		return nil, fmt.Errorf("restaurant repo: list active: %w", err)
+		return nil, 0, fmt.Errorf("restaurant repo: list active: %w", err)
 	}
 
-	return restaurants, nil
+	const totalQuery = `
+		SELECT COUNT(*)
+		FROM restaurants
+		WHERE deleted_at IS NULL
+	`
+
+	var total int
+	err = q.GetContext(ctx, &total, totalQuery)
+	if err != nil {
+		return nil, 0, fmt.Errorf("restaurant repo: list active: %w", err)
+	}
+
+	return restaurants, total, nil
 }
 
 func (r *RestaurantRepo) GetByID(

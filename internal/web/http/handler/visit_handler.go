@@ -23,27 +23,35 @@ func NewVisitHandler(
 	return &VisitHandler{log: log, visitService: visitService}
 }
 
-// ListByRestaurantID returns all non-deleted visits for a restaurant.
+// ListByRestaurantID returns a page of non-deleted visits for a restaurant.
 // @Tags        Visits
 // @Produce     json
+// @Param       page query int false "Page number" default(1) minimum(1)
+// @Param       limit query int false "Page size" default(20) minimum(1) maximum(100)
 // @Param       restaurant_id path int true "Restaurant ID"
 // @Success     200 {object} visitCollectionResponse "Visits collection"
 // @Security    BearerAuth
 // @Router      /restaurants/{restaurant_id}/visits [get]
 func (h *VisitHandler) ListByRestaurantID(w http.ResponseWriter, r *http.Request) {
+	page, limit, err := httputils.ParsePaginationQuery(r)
+	if err != nil {
+		httputils.WriteError(w, http.StatusBadRequest, "validation_error", "invalid pagination parameters")
+		return
+	}
+
 	restaurantID, err := strconv.Atoi(r.PathValue("restaurant_id"))
 	if err != nil {
 		httputils.WriteError(w, http.StatusBadRequest, "validation_error", "invalid restaurant_id")
 		return
 	}
 
-	visits, err := h.visitService.ListByRestaurantID(r.Context(), restaurantID)
+	visits, total, err := h.visitService.ListByRestaurantID(r.Context(), restaurantID, page, limit)
 	if err != nil {
 		h.writeServiceError(w, err)
 		return
 	}
 
-	response := toVisitCollectionResponse(visits)
+	response := toVisitCollectionResponse(visits, page, limit, total)
 	httputils.WriteJSON(w, http.StatusOK, response)
 }
 

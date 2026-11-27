@@ -22,20 +22,34 @@ func NewCategoryRepo() *CategoryRepo {
 func (r *CategoryRepo) ListActive(
 	ctx context.Context,
 	q database.Querier,
-) ([]domain.Category, error) {
+	page, limit int,
+) ([]domain.Category, int, error) {
 	const query = `
 		SELECT id, name, created_at, updated_at, deleted_at
 		FROM categories
 		WHERE deleted_at IS NULL
+		LIMIT $1 OFFSET $2
 	`
 
 	var categories []domain.Category
-	err := q.SelectContext(ctx, &categories, query)
+	err := q.SelectContext(ctx, &categories, query, limit, (page-1)*limit)
 	if err != nil {
-		return nil, fmt.Errorf("category repo: list active: %w", err)
+		return nil, 0, fmt.Errorf("category repo: list active: %w", err)
 	}
 
-	return categories, nil
+	const totalQuery = `
+		SELECT COUNT(*)
+		FROM categories
+		WHERE deleted_at IS NULL
+	`
+
+	var total int
+	err = q.GetContext(ctx, &total, totalQuery)
+	if err != nil {
+		return nil, 0, fmt.Errorf("category repo: list active: %w", err)
+	}
+
+	return categories, total, nil
 }
 
 func (r *CategoryRepo) GetByID(

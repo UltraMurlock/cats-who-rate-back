@@ -5,6 +5,8 @@ definitions:
         items:
           $ref: '#/definitions/handler.categoryResponse'
         type: array
+      pagination:
+        $ref: '#/definitions/httputils.PaginationMeta'
     type: object
   handler.categoryResponse:
     properties:
@@ -105,6 +107,8 @@ definitions:
     type: object
   handler.restaurantCollectionResponse:
     properties:
+      pagination:
+        $ref: '#/definitions/httputils.PaginationMeta'
       restaurants:
         items:
           $ref: '#/definitions/handler.restaurantResponse'
@@ -140,6 +144,8 @@ definitions:
     type: object
   handler.visitCollectionResponse:
     properties:
+      pagination:
+        $ref: '#/definitions/httputils.PaginationMeta'
       visits:
         items:
           $ref: '#/definitions/handler.visitResponse'
@@ -156,6 +162,19 @@ definitions:
       id:
         type: integer
       restaurant_id:
+        type: integer
+    type: object
+  httputils.PaginationMeta:
+    properties:
+      has_next:
+        type: boolean
+      limit:
+        type: integer
+      page:
+        type: integer
+      total_count:
+        type: integer
+      total_pages:
         type: integer
     type: object
 info:
@@ -185,6 +204,20 @@ paths:
       - Auth
   /categories:
     get:
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
       produces:
       - application/json
       responses:
@@ -260,6 +293,20 @@ paths:
       - Categories
   /restaurants:
     get:
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
       produces:
       - application/json
       responses:
@@ -401,6 +448,19 @@ paths:
   /restaurants/{restaurant_id}/visits:
     get:
       parameters:
+      - default: 1
+        description: Page number
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
       - description: Restaurant ID
         in: path
         name: restaurant_id

@@ -23,27 +23,28 @@ func NewCategoryHandler(
 	return &CategoryHandler{log: log, categoryService: categoryService}
 }
 
-// List returns all non-deleted categories.
+// List returns a page of non-deleted categories.
 // @Tags        Categories
 // @Produce     json
+// @Param       page query int false "Page number" default(1) minimum(1)
+// @Param       limit query int false "Page size" default(20) minimum(1) maximum(100)
 // @Success     200 {object} categoryCollectionResponse "Categories collection"
 // @Security    BearerAuth
 // @Router      /categories [get]
 func (h *CategoryHandler) List(w http.ResponseWriter, r *http.Request) {
-	categories, err := h.categoryService.List(r.Context())
+	page, limit, err := httputils.ParsePaginationQuery(r)
+	if err != nil {
+		httputils.WriteError(w, http.StatusBadRequest, "validation_error", "invalid pagination parameters")
+		return
+	}
+
+	categories, total, err := h.categoryService.List(r.Context(), page, limit)
 	if err != nil {
 		h.writeServiceError(w, err)
 		return
 	}
 
-	response := categoryCollectionResponse{
-		Categories: make([]categoryResponse, len(categories)),
-	}
-
-	for i := range categories {
-		response.Categories[i] = toCategoryResponse(&categories[i])
-	}
-
+	response := toCategoryCollectionResponse(categories, page, limit, total)
 	httputils.WriteJSON(w, http.StatusOK, response)
 }
 

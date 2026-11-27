@@ -22,14 +22,14 @@ func NewVisitService(db *sqlx.DB, visitRepo *repository.VisitRepo) *VisitService
 
 func (s *VisitService) ListByRestaurantID(
 	ctx context.Context,
-	restaurantID int,
-) ([]domain.Visit, error) {
-	visits, err := s.visitRepo.ListByRestaurantID(ctx, s.db, restaurantID)
+	restaurantID, page, limit int,
+) ([]domain.Visit, int, error) {
+	visits, total, err := s.visitRepo.ListByRestaurantID(ctx, s.db, restaurantID, page, limit)
 	if err != nil {
-		return nil, fmt.Errorf("visit service: list by restaurant id: %w", err)
+		return nil, 0, fmt.Errorf("visit service: list by restaurant id: %w", err)
 	}
 
-	return visits, nil
+	return visits, total, nil
 }
 
 func (s *VisitService) Create(

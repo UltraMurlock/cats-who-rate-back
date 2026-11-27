@@ -3,6 +3,7 @@ package handler
 import (
 	"time"
 	"unnamed-app-back/internal/domain"
+	"unnamed-app-back/internal/web/http/httputils"
 )
 
 type visitResponse struct {
@@ -24,16 +25,18 @@ func toVisitResponse(v *domain.Visit) visitResponse {
 }
 
 type visitCollectionResponse struct {
-	Visits []visitResponse `json:"visits"`
+	Visits     []visitResponse          `json:"visits"`
+	Pagination httputils.PaginationMeta `json:"pagination"`
 }
 
-func toVisitCollectionResponse(v []domain.Visit) visitCollectionResponse {
+func toVisitCollectionResponse(visits []domain.Visit, page, limit, total int) visitCollectionResponse {
 	response := visitCollectionResponse{
-		Visits: make([]visitResponse, len(v)),
+		Visits:     make([]visitResponse, len(visits)),
+		Pagination: httputils.BuildPaginationMeta(page, limit, total),
 	}
 
-	for i := range v {
-		response.Visits[i] = toVisitResponse(&v[i])
+	for i := range visits {
+		response.Visits[i] = toVisitResponse(&visits[i])
 	}
 
 	return response

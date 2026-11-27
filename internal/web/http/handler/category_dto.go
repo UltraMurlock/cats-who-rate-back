@@ -3,6 +3,7 @@ package handler
 import (
 	"time"
 	"unnamed-app-back/internal/domain"
+	"unnamed-app-back/internal/web/http/httputils"
 )
 
 type categoryResponse struct {
@@ -24,7 +25,21 @@ func toCategoryResponse(c *domain.Category) categoryResponse {
 }
 
 type categoryCollectionResponse struct {
-	Categories []categoryResponse `json:"categories"`
+	Categories []categoryResponse       `json:"categories"`
+	Pagination httputils.PaginationMeta `json:"pagination"`
+}
+
+func toCategoryCollectionResponse(categories []domain.Category, page, limit, total int) categoryCollectionResponse {
+	response := categoryCollectionResponse{
+		Categories: make([]categoryResponse, len(categories)),
+		Pagination: httputils.BuildPaginationMeta(page, limit, total),
+	}
+
+	for i := range categories {
+		response.Categories[i] = toCategoryResponse(&categories[i])
+	}
+
+	return response
 }
 
 type createCategoryRequest struct {

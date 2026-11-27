@@ -23,27 +23,28 @@ func NewRestaurantHandler(
 	return &RestaurantHandler{log: log, restaurantService: restaurantService}
 }
 
-// List returns all non-deleted restaurants.
+// List returns a page of non-deleted restaurants.
 // @Tags        Restaurants
 // @Produce     json
+// @Param       page query int false "Page number" default(1) minimum(1)
+// @Param       limit query int false "Page size" default(20) minimum(1) maximum(100)
 // @Success     200 {object} restaurantCollectionResponse "Restaurants collection"
 // @Security    BearerAuth
 // @Router      /restaurants [get]
 func (h *RestaurantHandler) List(w http.ResponseWriter, r *http.Request) {
-	restaurants, err := h.restaurantService.List(r.Context())
+	page, limit, err := httputils.ParsePaginationQuery(r)
+	if err != nil {
+		httputils.WriteError(w, http.StatusBadRequest, "validation_error", "invalid pagination parameters")
+		return
+	}
+
+	restaurants, total, err := h.restaurantService.List(r.Context(), page, limit)
 	if err != nil {
 		h.writeServiceError(w, err)
 		return
 	}
 
-	response := restaurantCollectionResponse{
-		Restaurants: make([]restaurantResponse, len(restaurants)),
-	}
-
-	for i := range restaurants {
-		response.Restaurants[i] = toRestaurantResponse(&restaurants[i])
-	}
-
+	response := toRestaurantCollectionResponse(restaurants, page, limit, total)
 	httputils.WriteJSON(w, http.StatusOK, response)
 }
 

@@ -44,14 +44,7 @@ func (h *RatingHandler) ListByRestaurantID(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	response := ratingCollectionResponse{
-		Ratings: make([]ratingResponse, len(ratings)),
-	}
-
-	for i := range ratings {
-		response.Ratings[i] = toRatingResponse(&ratings[i])
-	}
-
+	response := toRatingCollectionResponse(ratings)
 	httputils.WriteJSON(w, http.StatusOK, response)
 }
 

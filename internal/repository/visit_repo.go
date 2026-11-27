@@ -20,22 +20,35 @@ func NewVisitRepo() *VisitRepo {
 func (r *VisitRepo) ListByRestaurantID(
 	ctx context.Context,
 	q database.Querier,
-	restaurantID int,
-) ([]domain.Visit, error) {
+	restaurantID, page, limit int,
+) ([]domain.Visit, int, error) {
 	const query = `
 		SELECT id, restaurant_id, date, created_at, deleted_at
 		FROM visits
 		WHERE restaurant_id = $1 AND deleted_at IS NULL
 		ORDER BY date DESC
+		LIMIT $2 OFFSET $3
 	`
 
 	var visits []domain.Visit
-	err := q.SelectContext(ctx, &visits, query, restaurantID)
+	err := q.SelectContext(ctx, &visits, query, restaurantID, page, limit)
 	if err != nil {
-		return nil, fmt.Errorf("visit repo: list by restaurant id: %w", err)
+		return nil, 0, fmt.Errorf("visit repo: list by restaurant id: %w", err)
 	}
 
-	return visits, nil
+	const totalQuery = `
+		SELECT COUNT(*)
+		FROM visits
+		WHERE restaurant_id = $1 AND deleted_at IS NULL
+	`
+
+	var total int
+	err = q.GetContext(ctx, &total, totalQuery, restaurantID)
+	if err != nil {
+		return nil, 0, fmt.Errorf("visit repo: list by restaurant id: %w", err)
+	}
+
+	return visits, total, nil
 }
 
 func (r *VisitRepo) GetByID(

@@ -13,6 +13,13 @@
         url: "/openapi.yaml",
         agent: { disabled: true },
         showDeveloperTools: "never",
+        authentication: {
+          securitySchemes: {
+            BearerAuth: {
+              "x-scalar-token-prefix": "Bearer",
+            },
+          },
+        },
       });
     </script>
   </body>

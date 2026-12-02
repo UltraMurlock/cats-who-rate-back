@@ -1,4 +1,4 @@
-module unnamed-app-back
+module cats-who-rate-back
 
 go 1.27.2
 

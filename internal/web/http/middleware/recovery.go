@@ -1,10 +1,10 @@
 package middleware
 
 import (
+	"cats-who-rate-back/internal/web/http/httputils"
 	"log/slog"
 	"net/http"
 	"runtime/debug"
-	"unnamed-app-back/internal/web/http/httputils"
 )
 
 func Recovery(log *slog.Logger) func(http.Handler) http.Handler {

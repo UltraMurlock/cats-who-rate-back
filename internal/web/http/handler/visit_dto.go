@@ -1,9 +1,9 @@
 package handler
 
 import (
+	"cats-who-rate-back/internal/domain"
+	"cats-who-rate-back/internal/web/http/httputils"
 	"time"
-	"unnamed-app-back/internal/domain"
-	"unnamed-app-back/internal/web/http/httputils"
 )
 
 type visitResponse struct {

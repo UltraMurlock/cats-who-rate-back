@@ -1,11 +1,11 @@
 package service
 
 import (
+	"cats-who-rate-back/internal/common"
+	"cats-who-rate-back/internal/domain"
+	"cats-who-rate-back/internal/repository"
 	"context"
 	"fmt"
-	"unnamed-app-back/internal/common"
-	"unnamed-app-back/internal/domain"
-	"unnamed-app-back/internal/repository"
 
 	"github.com/jmoiron/sqlx"
 )

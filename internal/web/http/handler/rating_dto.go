@@ -1,8 +1,8 @@
 package handler
 
 import (
+	"cats-who-rate-back/internal/domain"
 	"time"
-	"unnamed-app-back/internal/domain"
 )
 
 type ratingResponse struct {

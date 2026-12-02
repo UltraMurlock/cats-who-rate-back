@@ -1,9 +1,9 @@
 package handler
 
 import (
+	"cats-who-rate-back/docs"
 	_ "embed"
 	"net/http"
-	"unnamed-app-back/docs"
 )
 
 //go:embed scalar.html

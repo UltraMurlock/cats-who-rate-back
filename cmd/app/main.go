@@ -1,6 +1,13 @@
 package main
 
 import (
+	"cats-who-rate-back/internal/common/auth"
+	"cats-who-rate-back/internal/common/config"
+	"cats-who-rate-back/internal/repository"
+	"cats-who-rate-back/internal/repository/database"
+	"cats-who-rate-back/internal/service"
+	appHTTP "cats-who-rate-back/internal/web/http"
+	"cats-who-rate-back/internal/web/http/handler"
 	"context"
 	"errors"
 	"log/slog"
@@ -9,13 +16,6 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
-	"unnamed-app-back/internal/common/auth"
-	"unnamed-app-back/internal/common/config"
-	"unnamed-app-back/internal/repository"
-	"unnamed-app-back/internal/repository/database"
-	"unnamed-app-back/internal/service"
-	appHTTP "unnamed-app-back/internal/web/http"
-	"unnamed-app-back/internal/web/http/handler"
 )
 
 // @Title      		Unnamed App API

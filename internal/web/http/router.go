@@ -1,11 +1,11 @@
 package http
 
 import (
+	"cats-who-rate-back/internal/common/auth"
+	"cats-who-rate-back/internal/web/http/handler"
+	"cats-who-rate-back/internal/web/http/middleware"
 	"log/slog"
 	"net/http"
-	"unnamed-app-back/internal/common/auth"
-	"unnamed-app-back/internal/web/http/handler"
-	"unnamed-app-back/internal/web/http/middleware"
 )
 
 func NewRouter(

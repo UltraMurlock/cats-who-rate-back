@@ -1,14 +1,14 @@
 package repository
 
 import (
+	"cats-who-rate-back/internal/common"
+	"cats-who-rate-back/internal/domain"
+	"cats-who-rate-back/internal/repository/database"
 	"context"
 	"database/sql"
 	"errors"
 	"fmt"
 	"strings"
-	"unnamed-app-back/internal/common"
-	"unnamed-app-back/internal/domain"
-	"unnamed-app-back/internal/repository/database"
 )
 
 type RestaurantRepo struct{}

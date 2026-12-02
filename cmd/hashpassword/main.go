@@ -1,9 +1,9 @@
 package main
 
 import (
+	"cats-who-rate-back/internal/common/auth"
 	"fmt"
 	"os"
-	"unnamed-app-back/internal/common/auth"
 )
 
 func main() {

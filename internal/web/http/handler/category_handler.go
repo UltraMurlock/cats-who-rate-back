@@ -1,14 +1,14 @@
 package handler
 
 import (
+	"cats-who-rate-back/internal/common"
+	"cats-who-rate-back/internal/service"
+	"cats-who-rate-back/internal/web/http/httputils"
 	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
 	"strconv"
-	"unnamed-app-back/internal/common"
-	"unnamed-app-back/internal/service"
-	"unnamed-app-back/internal/web/http/httputils"
 )
 
 type CategoryHandler struct {

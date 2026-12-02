@@ -1,8 +1,8 @@
 package database
 
 import (
+	"cats-who-rate-back/internal/common/config"
 	"fmt"
-	"unnamed-app-back/internal/common/config"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/jmoiron/sqlx"

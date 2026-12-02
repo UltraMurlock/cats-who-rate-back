@@ -1,11 +1,11 @@
 package auth
 
 import (
+	"cats-who-rate-back/internal/common/config"
 	"errors"
 	"fmt"
 	"strconv"
 	"time"
-	"unnamed-app-back/internal/common/config"
 
 	"github.com/golang-jwt/jwt/v5"
 )

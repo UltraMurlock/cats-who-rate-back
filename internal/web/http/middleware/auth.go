@@ -1,11 +1,11 @@
 package middleware
 
 import (
+	"cats-who-rate-back/internal/common/auth"
+	"cats-who-rate-back/internal/web/http/httputils"
 	"context"
 	"net/http"
 	"strings"
-	"unnamed-app-back/internal/common/auth"
-	"unnamed-app-back/internal/web/http/httputils"
 )
 
 type authCtxKey struct{}

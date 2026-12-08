@@ -21,12 +21,45 @@ definitions:
       updated_at:
         type: string
     type: object
+  handler.commentCollectionResponse:
+    properties:
+      comments:
+        items:
+          $ref: '#/definitions/handler.commentResponse'
+        type: array
+      pagination:
+        $ref: '#/definitions/httputils.PaginationMeta'
+    type: object
+  handler.commentResponse:
+    properties:
+      created_at:
+        type: string
+      deleted_at:
+        type: string
+      id:
+        type: integer
+      is_edited:
+        type: boolean
+      restaurant_id:
+        type: integer
+      text:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: integer
+    type: object
   handler.createCategoryRequest:
     properties:
       name:
         type: string
     required:
     - name
+    type: object
+  handler.createCommentRequest:
+    properties:
+      text:
+        type: string
     type: object
   handler.createRatingRequest:
     properties:
@@ -72,6 +105,11 @@ definitions:
   handler.patchCategoryRequest:
     properties:
       name:
+        type: string
+    type: object
+  handler.patchCommentRequest:
+    properties:
+      text:
         type: string
     type: object
   handler.patchRestaurantRequest:
@@ -380,6 +418,115 @@ paths:
       - BearerAuth: []
       tags:
       - Restaurants
+  /restaurants/{restaurant_id}/comments:
+    get:
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - description: Restaurant ID
+        in: path
+        name: restaurant_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Comments collection
+          schema:
+            $ref: '#/definitions/handler.commentCollectionResponse'
+      security:
+      - BearerAuth: []
+      tags:
+      - Comments
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Restaurant ID
+        in: path
+        name: restaurant_id
+        required: true
+        type: integer
+      - description: New comment data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.createCommentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created comment
+          schema:
+            $ref: '#/definitions/handler.commentResponse'
+      security:
+      - BearerAuth: []
+      tags:
+      - Comments
+  /restaurants/{restaurant_id}/comments/{comment_id}:
+    delete:
+      parameters:
+      - description: Restaurant ID
+        in: path
+        name: restaurant_id
+        required: true
+        type: integer
+      - description: Comment ID
+        in: path
+        name: comment_id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: Comment deleted
+      security:
+      - BearerAuth: []
+      tags:
+      - Comments
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Restaurant ID
+        in: path
+        name: restaurant_id
+        required: true
+        type: integer
+      - description: Comment ID
+        in: path
+        name: comment_id
+        required: true
+        type: integer
+      - description: Patch
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.patchCommentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Updated comment
+          schema:
+            $ref: '#/definitions/handler.commentResponse'
+      security:
+      - BearerAuth: []
+      tags:
+      - Comments
   /restaurants/{restaurant_id}/ratings:
     get:
       parameters:

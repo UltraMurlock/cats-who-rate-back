@@ -135,7 +135,7 @@ func (h *CategoryHandler) writeServiceError(w http.ResponseWriter, err error) {
 	case errors.Is(err, common.ErrConflict):
 		httputils.WriteError(w, http.StatusConflict, "conflict", "")
 	default:
-		h.log.Error("list handler", "error", err)
+		h.log.Error("category handler", "error", err)
 		httputils.WriteError(w, http.StatusInternalServerError, "internal_error", "")
 	}
 }

@@ -103,7 +103,7 @@ func (h *VisitHandler) Delete(w http.ResponseWriter, r *http.Request) {
 
 	visitID, err := strconv.Atoi(r.PathValue("visit_id"))
 	if err != nil {
-		httputils.WriteError(w, http.StatusBadRequest, "validation_error", "invalid rating_id")
+		httputils.WriteError(w, http.StatusBadRequest, "validation_error", "invalid visit_id")
 		return
 	}
 
@@ -127,7 +127,7 @@ func (h *VisitHandler) writeServiceError(w http.ResponseWriter, err error) {
 	case errors.Is(err, common.ErrConflict):
 		httputils.WriteError(w, http.StatusConflict, "conflict", "")
 	default:
-		h.log.Error("list handler", "error", err)
+		h.log.Error("visit handler", "error", err)
 		httputils.WriteError(w, http.StatusInternalServerError, "internal_error", "")
 	}
 }

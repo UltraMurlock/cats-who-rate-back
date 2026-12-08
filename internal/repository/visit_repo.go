@@ -31,7 +31,7 @@ func (r *VisitRepo) ListByRestaurantID(
 	`
 
 	var visits []domain.Visit
-	err := q.SelectContext(ctx, &visits, query, restaurantID, page, limit)
+	err := q.SelectContext(ctx, &visits, query, restaurantID, limit, (page-1)*limit)
 	if err != nil {
 		return nil, 0, fmt.Errorf("visit repo: list by restaurant id: %w", err)
 	}

@@ -30,7 +30,7 @@ func (r *RestaurantRepo) ListActive(
 	`
 
 	var restaurants []domain.Restaurant
-	err := q.SelectContext(ctx, &restaurants, query, page, limit)
+	err := q.SelectContext(ctx, &restaurants, query, limit, (page-1)*limit)
 	if err != nil {
 		return nil, 0, fmt.Errorf("restaurant repo: list active: %w", err)
 	}

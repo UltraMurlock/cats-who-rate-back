@@ -2,6 +2,7 @@ package http
 
 import (
 	"cats-who-rate-back/internal/common/auth"
+	"cats-who-rate-back/internal/common/config"
 	"cats-who-rate-back/internal/web/http/handler"
 	"cats-who-rate-back/internal/web/http/middleware"
 	"log/slog"
@@ -11,6 +12,7 @@ import (
 func NewRouter(
 	log *slog.Logger,
 	jwt *auth.JWTManager,
+	corsCfg config.CORSConfig,
 	docsHandler *handler.DocsHandler,
 	authHandler *handler.AuthHandler,
 	categoryHandler *handler.CategoryHandler,
@@ -53,5 +55,6 @@ func NewRouter(
 
 	var h http.Handler = mux
 	h = middleware.Recovery(log)(h)
+	h = middleware.CORS(corsCfg)(h)
 	return h
 }

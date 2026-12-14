@@ -10,6 +10,7 @@ import (
 type Config struct {
 	Auth     AuthConfig
 	Database DatabaseConfig
+	CORS     CORSConfig
 	Server   ServerConfig
 }
 
@@ -20,6 +21,13 @@ type AuthConfig struct {
 
 type DatabaseConfig struct {
 	DSN string
+}
+
+type CORSConfig struct {
+	AllowedOrigins []string `mapstructure:"allowed_origins"`
+	AllowedMethods []string `mapstructure:"allowed_methods"`
+	AllowedHeaders []string `mapstructure:"allowed_headers"`
+	MaxAge         string   `mapstructure:"max_age"`
 }
 
 type ServerConfig struct {
@@ -33,9 +41,17 @@ func (c ServerConfig) Address() string {
 
 func Load() (*Config, error) {
 	viper.SetConfigFile("config.yaml")
-
-	viper.AutomaticEnv()
 	viper.SetEnvPrefix("APP")
+	viper.AutomaticEnv()
+
+	viper.SetDefault("cors.allowed_origins", []string{"*"})
+	viper.SetDefault("cors.allowed_methods", []string{
+		"GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS",
+	})
+	viper.SetDefault("cors.allowed_headers", []string{
+		"Authorization", "Content-Type", "Accept", "Origin",
+	})
+	viper.SetDefault("cors.max_age", "3600")
 
 	if err := viper.ReadInConfig(); err != nil {
 		if _, ok := err.(viper.ConfigFileNotFoundError); !ok {

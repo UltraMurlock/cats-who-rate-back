@@ -5,6 +5,23 @@ auth:
 database:
   dsn: "postgres://postgres:postgres@localhost:5432/your_database?sslmode=disable"
 
+cors:
+  allowed_origins:
+    - "http://localhost:3030"
+  allowed_methods:
+    - GET
+    - POST
+    - PATCH
+    - PUT
+    - DELETE
+    - OPTIONS
+  allowed_headers:
+    - Authorization
+    - Content-Type
+    - Accept
+    - Origin
+  max_age: "3600"
+
 server:
   host: "0.0.0.0"
   port: 8080

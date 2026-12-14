@@ -74,7 +74,7 @@ func main() {
 	visitHandler := handler.NewVisitHandler(logger, visitService)
 	commentHandler := handler.NewCommentHandler(logger, commentService)
 
-	router := appHTTP.NewRouter(logger, jwtManager, docsHandler, authHandler,
+	router := appHTTP.NewRouter(logger, jwtManager, cfg.CORS, docsHandler, authHandler,
 		categoryHandler, restaurantHandler, ratingHandler, visitHandler, commentHandler)
 
 	srv := &http.Server{
